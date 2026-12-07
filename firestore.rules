@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 재물관리 대장: 허용된 계정만 읽기/쓰기
+    // 공개 저장소에 이메일 평문이 남지 않도록 실제 주소는 여기 적지 않습니다.
+    // Firebase 콘솔에 게시할 때 <허용할_이메일> 자리에 로그인에 쓸 Google 계정 주소를 넣으세요.
+    match /assets/{docId} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email == '<허용할_이메일>'
+        && request.auth.token.email_verified == true;
+    }
+
+    // 그 밖의 모든 경로는 차단
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

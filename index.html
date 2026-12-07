@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J-재물관리 | 재물관리 통합시스템</title>
+<meta name="description" content="내 집 물건 재물관리 시스템">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231e2c45'/%3E%3Ctext x='8' y='12' font-family='Malgun Gothic,sans-serif' font-size='11' font-weight='bold' fill='%23fff' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=20261207-2">
+</head>
+<body>
+
+<!-- ===================== 로그인 ===================== -->
+<div id="loginView" class="login-view">
+  <div class="login-top">
+    <div class="lt-left">
+      <span class="logo"><span class="j">J</span><span class="dash">-</span>재물관리</span>
+      <span class="sys">재물관리 통합정보시스템</span>
+    </div>
+  </div>
+
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="login-box-head">
+        <span>통합정보시스템 로그인</span>
+        <span class="hint">재물관리 &gt; 물품대장</span>
+      </div>
+      <div class="login-box-body">
+        <div class="login-brand">
+          <div class="brand-logo">J-재물관리</div>
+          <div class="brand-sub">재물관리시스템</div>
+          <div class="brand-rule"></div>
+          <div class="brand-desc">인가된 사용자만 이용할 수 있습니다.</div>
+        </div>
+
+        <form class="login-form" id="loginForm" autocomplete="off">
+          <button type="button" class="btn-google" id="googleLoginBtn">Google 계정으로 로그인</button>
+          <div class="login-note" id="loginMsg" hidden></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-bottom">개인용 재물 대장 시스템입니다.</div>
+</div>
+
+<!-- ===================== 앱 ===================== -->
+<div id="appView" class="app-view" hidden>
+
+  <div class="topbar">
+    <div class="topbar-logo">
+      <span class="k">J</span><span class="word">재물관리</span><span class="tld">wm</span>
+    </div>
+    <span class="speed" id="speedTag">120.48</span>
+    <select class="year" id="yearSel" title="회계연도">
+      <option value="2026" selected>2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="all">전체</option>
+    </select>
+    <span class="topbar-sep"></span>
+    <div class="topbar-search">
+      <div class="box">
+        <input type="text" id="globalSearch" placeholder="통합검색 (품명, 관리번호, 규격)">
+        <button type="button" id="globalSearchBtn">검색</button>
+      </div>
+    </div>
+    <div class="topbar-user">
+      <span class="who"><b id="userEmail">사용자</b> 님</span>
+      <button type="button" class="mini-btn" id="logoutBtn">로그아웃</button>
+    </div>
+    <div class="topbar-icons">
+      <span title="알림">N</span><span title="쪽지">M</span><span title="도움말">?</span>
+    </div>
+  </div>
+
+  <nav class="gnb" id="gnb">
+    <button type="button" data-screen="assets" class="on">재물관리</button>
+    <button type="button" data-screen="item">품목등록</button>
+    <button type="button" data-screen="place">장소별조회</button>
+    <button type="button" data-screen="history">취득/변동</button>
+    <button type="button" data-screen="dispose">폐기관리</button>
+    <span class="spacer"></span>
+    <span class="gnb-right">기준정보 &nbsp;|&nbsp; 통계 &nbsp;|&nbsp; 관리자</span>
+  </nav>
+
+  <div class="pathbar">
+    <span class="path-main" id="pathMain">재물관리</span>
+    <span class="path-sub" id="pathSub">물품대장</span>
+    <span class="sp"></span>
+    <span class="path-btns">
+      <button type="button" class="help" id="helpBtn">도움말</button>
+      <button type="button" id="calcBtn">계산기</button>
+    </span>
+  </div>
+
+  <div class="workarea">
+    <aside class="lnb">
+      <div class="lnb-tabs">
+        <button type="button" class="on" data-lnbtab="menu">업무메뉴</button>
+        <button type="button" data-lnbtab="fav">즐겨찾기</button>
+      </div>
+      <div class="lnb-body" id="lnbBody"></div>
+      <div class="lnb-tools">
+        <div class="ttl"><span>자료 백업/복원</span><span id="backupInfo">-</span></div>
+        <button type="button" id="jsonExportSide">JSON 내보내기</button>
+        <button type="button" id="jsonImportSide">JSON 가져오기</button>
+        <input type="file" id="jsonFileSide" accept=".json,application/json" hidden>
+      </div>
+      <div class="lnb-news">
+        <div class="row"><span class="dot"></span>재물관리 안내</div>
+        <div class="row"><span class="dot"></span>자료 백업은 JSON 내보내기</div>
+        <div class="tel"><span>개인</span>재물관리 전용</div>
+      </div>
+    </aside>
+
+    <main class="content" id="content"></main>
+  </div>
+
+  <div class="mdi" id="mdiTabs"></div>
+
+  <div class="statusbar">
+    <div class="l"><span class="dot" id="connDot"></span><span id="statusLeft">준비</span></div>
+    <div class="r" id="statusRight">서버 Firebase Firestore</div>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="loadingVeil" class="loading-veil" hidden><div class="box">자료를 불러오는 중입니다...</div></div>
+
+<script type="module" src="app.js?v=20261207-2"></script>
+</body>
+</html>
